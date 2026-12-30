@@ -1,0 +1,2 @@
+# 拾光集 has no third-party Python dependencies.
+# It runs on Python 3.10+ (standard library only) on Windows.

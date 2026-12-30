@@ -1,0 +1,41 @@
+# Render Blueprint for 拾光集.
+# Deploy: Render Dashboard -> New -> Blueprint -> select this repository.
+# Render prompts for COLLECTION_ADMIN_PASSWORD during creation.
+# A persistent disk requires a paid instance type; see DEPLOYMENT.md.
+services:
+  - type: web
+    name: shiguang-collection
+    runtime: python
+    plan: 0.5c-512mb
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: python server.py
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.6
+      - key: COLLECTION_HOST
+        value: 0.0.0.0
+      - key: COLLECTION_DATA_DIR
+        value: /var/data
+      - key: COLLECTION_CREDENTIALS_FILE
+        value: /var/data/ADMIN_CREDENTIALS.txt
+      - key: COLLECTION_ADMIN_USERNAME
+        value: admin
+      # Prompted securely in the Render Dashboard during Blueprint creation.
+      # Only used when the database is first initialized.
+      - key: COLLECTION_ADMIN_PASSWORD
+        sync: false
+      # Public sites start with self-registration closed; the admin creates accounts.
+      # Change to "1" after deployment if you want visitors to self-register.
+      - key: COLLECTION_ALLOW_REGISTRATION
+        value: "0"
+      - key: COLLECTION_TRUST_PROXY
+        value: "1"
+      - key: MAX_UPLOAD_MB
+        value: "512"
+    disk:
+      name: shiguang-data
+      mountPath: /var/data
+      sizeGB: 5
